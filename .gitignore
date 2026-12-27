@@ -5,11 +5,21 @@
 !/README.md
 !/manifest.json
 !/validate.mjs
+
+# Documentation publique
+!/CONTRIBUTING.md
+!/docs/
+/docs/*
+!/docs/dirt-town.md
+
+# Dirt Town — Dedicated Host (Linux)
 !/dirttownhost.kvp
 !/dirttownhostconfig.json
 !/dirttownhostports.json
 !/dirttownhostupdates.json
 !/dirttownhoststart.json
+
+# Dirt Town — dtserver (Windows)
 !/dirttownserver.kvp
 !/dirttownserverports.json
 !/dirttownserverstart.json

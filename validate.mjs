@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 const read = file => readFileSync(file, 'utf8');
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
   { encoding: 'utf8' }).split('\0').filter(Boolean);
-const allowed = read('.gitignore').split(/\r?\n/).filter(s => s.startsWith('!/')).map(s => s.slice(2));
+const allowed = read('.gitignore').split(/\r?\n/)
+  .filter(s => s.startsWith('!/') && !s.endsWith('/')).map(s => s.slice(2));
 assert.deepEqual(files.sort(), allowed.sort(), 'Fichiers Git différents de la liste de publication');
 
 const json = new Map(files.filter(f => f.endsWith('.json')).map(f => [f, JSON.parse(read(f))]));
@@ -22,6 +23,27 @@ function checkId(id) {
 }
 checkId(manifest.id);
 const readme = read('README.md');
+const guides = new Set(files.filter(f => f.startsWith('docs/') && f.endsWith('.md')));
+function checkCatalog(file, kv) {
+  const image = kv.get('Meta.DisplayImageSource') ?? '';
+  assert.match(image, /^url:https:\/\/[^\s]+$/, file + ' — image HTTPS requise');
+  const banner = '](' + image.slice(4) + ')';
+  const base = manifest.url + '/blob/main/';
+  const setup = kv.get('Meta.ExtraSetupStepsURI') ?? '';
+  assert.ok(setup.startsWith(base), file + ' — URL du guide invalide');
+  const [path, anchor] = setup.slice(base.length).split('#');
+  assert.ok(guides.has(path), file + ' — guide manquant ' + path);
+  const guide = read(path);
+  assert.ok(guide.includes('](../' + file + ')'), file + ' — lien vers le KVP manquant');
+  assert.ok(guide.includes(banner), file + ' — image absente du guide');
+  if (anchor) {
+    const headings = [...guide.matchAll(/^## (.+)$/gm)].map(m => m[1].trim().toLowerCase().replace(/ +/g, '-'));
+    assert.ok(headings.includes(anchor), file + ' — section introuvable ' + anchor);
+  }
+  const link = '](' + setup.slice(base.length) + ')';
+  const row = readme.split(/\r?\n/).find(line => line.startsWith('|') && line.includes(link));
+  assert.ok(row?.includes(banner), file + ' — vérifier le guide et son image dans le catalogue');
+}
 const templates = files.filter(f => f.endsWith('.kvp'));
 assert.ok(templates.length);
 for (const file of templates) {
@@ -38,7 +60,7 @@ for (const file of templates) {
     }
   }
   assert.equal(kv.get('Meta.ConfigRoot'), file);
-  assert.ok(readme.includes(file), 'Modèle absent du README ' + file);
+  checkCatalog(file, kv);
   checkId(kv.get('Meta.AppConfigId'));
   for (const key of ['Meta.ConfigManifest', 'Meta.MetaConfigManifest']) {
     if (kv.get(key)) assert.ok(json.has(kv.get(key)), file + ' — manifeste manquant ' + key);

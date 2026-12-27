@@ -3,3 +3,5 @@
 /.gitattributes export-ignore
 /validate.mjs export-ignore
 /README.md export-ignore
+/CONTRIBUTING.md export-ignore
+/docs export-ignore
