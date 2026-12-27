@@ -1,0 +1,10 @@
+[
+    {
+        "UpdateStageName": "Vérifier le port, la sauvegarde et le dossier privé",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/bin/bash",
+        "UpdateSourceArgs": "-c \"set -eu; umask 077; cd dirttownhost; test '{{$HostPort}}' = 47852 || { echo 'Réserver le port TCP 47852 dans AMP'; exit 1; }; test -s valley.save || { echo 'Importer une copie de valley.save dans dirttownhost/'; exit 1; }; mkdir -p home/.local/share; chmod 700 home; chmod 600 valley.save\"",
+        "SkipOnFailure": false
+    }
+]

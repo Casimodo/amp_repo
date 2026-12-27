@@ -1,0 +1,15 @@
+# Liste fermée. Autoriser chaque nouveau fichier destiné à AMP explicitement.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/manifest.json
+!/validate.mjs
+!/dirttownhost.kvp
+!/dirttownhostconfig.json
+!/dirttownhostports.json
+!/dirttownhostupdates.json
+!/dirttownhoststart.json
+!/dirttownserver.kvp
+!/dirttownserverports.json
+!/dirttownserverstart.json

@@ -1,0 +1,16 @@
+[
+    {
+        "Protocol": "UDP",
+        "Port": 27015,
+        "Ref": "GamePort",
+        "Name": "Game",
+        "Description": "Trafic du jeu (game_port)"
+    },
+    {
+        "Protocol": "UDP",
+        "Port": 27016,
+        "Ref": "InfoPort",
+        "Name": "Info",
+        "Description": "Découverte du serveur (info_port)"
+    }
+]

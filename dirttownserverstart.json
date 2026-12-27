@@ -1,0 +1,10 @@
+[
+    {
+        "UpdateStageName": "Contrôler les fichiers et les ports de dtserver",
+        "UpdateSourcePlatform": "Windows",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "powershell.exe",
+        "UpdateSourceArgs": "-NoProfile -NonInteractive -Command \"$ErrorActionPreference='Stop'; Set-Location -LiteralPath 'dirttownserver'; foreach ($file in 'dirttown.exe','data.pack','steam_api64.dll','GameNetworkingSockets.dll','dtserver.toml') { if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw ('Fichier manquant - ' + $file) } }; $cfg=Get-Content -Raw -LiteralPath 'dtserver.toml'; foreach ($line in 'game_port\\s*=\\s*{{$GamePort}}','info_port\\s*=\\s*{{$InfoPort}}','control_port\\s*=\\s*0','stdin_console\\s*=\\s*true') { if ($cfg -cnotmatch ('(?m)^[ \\t]*' + $line + '\\s*(#.*)?$')) { throw ('Verifier dtserver.toml - ' + $line) } }\"",
+        "SkipOnFailure": false
+    }
+]
