@@ -1,6 +1,26 @@
 # Modèles de serveurs pour CubeCoders AMP
 
-Ce dépôt privé ajoute des modèles au module **Generic** d’AMP. Il complète le catalogue de CubeCoders pour les jeux et services qui nécessitent une configuration particulière. Les modèles se trouvent à la racine, avec le manifeste de la source.
+Cette collection communautaire complète le catalogue de [CubeCoders AMP](https://github.com/CubeCoders/AMPTemplates). Elle propose deux façons d’héberger **Dirt Town** avec le module **Generic**, selon que tu veux partager une sauvegarde ou laisser tourner la simulation en continu.
+
+**[🎥 Suivre tontonCasi sur Twitch](https://www.twitch.tv/tontoncasi) · [💬 Rejoindre mon Discord](https://discord.com/invite/qPSwbHNMRd)**
+
+Passe me voir en live sur Twitch ! Sur Discord, viens partager ta configuration, raconter tes parties ou proposer le prochain jeu à ajouter au catalogue.
+
+## Ajouter la source dans AMP
+
+1. Dans le contrôleur **ADS**, ouvre **Configuration → Instance Deployment → Configuration Repositories**.
+2. Clique sur **Add** et colle la ligne suivante en conservant la source officielle de CubeCoders.
+
+   ```text
+   Casimodo/amp_repo:main
+   ```
+
+3. Clique sur **Fetch Latest** (ou **Fetch**), puis actualise la page.
+4. Dans **Create Instance**, cherche **Dirt Town** ou **Casimodo**. Choisis le modèle adapté à ta machine et désactive le démarrage automatique le temps de préparer les fichiers.
+
+AMP récupère les modèles directement depuis ce dépôt public. Aucun ZIP ni identifiant GitHub n’est nécessaire. [Consulter le guide de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp).
+
+Pour actualiser le catalogue, relance **Fetch Latest** et rafraîchis la page. Pour une instance existante, sauvegarde ses données et vérifie les changements du modèle avant de les appliquer. Les étapes de mise à jour du logiciel de jeu figurent dans chaque guide ci-dessous.
 
 ## Choisir un modèle Dirt Town
 
@@ -10,34 +30,6 @@ Ce dépôt privé ajoute des modèles au module **Generic** d’AMP. Il complèt
 | Faire tourner la simulation sur le serveur sans joueur connecté | [dtserver](dirttownserver.kvp) | Windows x64 | UDP 27015 et 27016 |
 
 **Statut expérimental au 27 décembre 2026.** Les deux solutions sont communautaires et utilisent des clients différents. La [fiche Steam de Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) présente la coopération en ligne. Aucun serveur autonome officiel n’a été identifié. Les contrôles de configuration ont été testés sur des fichiers factices. Le démarrage sous AMP, la connexion et la reprise d’une sauvegarde restent à valider avec le jeu.
-
-## Ajouter la source privée à AMP
-
-La méthode [LOCAL de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp) permet à ADS, le contrôleur d’AMP, de lire les modèles sans identifiants GitHub. Garder la source officielle en place.
-
-1. Depuis un poste ayant accès au dépôt, [télécharger la branche main](https://github.com/Casimodo/amp_repo/archive/refs/heads/main.zip) ou produire l’archive de déploiement avec la commande ci-dessous.
-2. Dans les fichiers de l’instance **ADS** (souvent `__VDS__ADS01`), créer `Plugins/ADSModule/DeploymentTemplates/LOCAL-Casimodo-main/`. Y extraire les fichiers du modèle. Vérifier que `manifest.json` et les `.kvp` sont directement dans ce dossier. Le ZIP de GitHub peut contenir un dossier parent `amp_repo-main`.
-3. Dans **ADS → Configuration → Instance Deployment → Configuration Repositories**, cliquer sur **Add**, saisir `LOCAL/Casimodo:main`, puis cliquer sur **Fetch** ou **Fetch Latest**.
-4. Actualiser le navigateur. Dans **Create Instance**, rechercher **Dirt Town** ou **Casimodo**. Choisir le modèle adapté au système de la machine cible. Désactiver le démarrage automatique pendant la préparation.
-
-À la racine du dépôt, cette commande produit une archive des fichiers AMP à partir du dernier commit local.
-
-```sh
-git archive --format=zip --output=LOCAL-Casimodo-main.zip HEAD
-```
-
-### Récupérer les mises à jour
-
-**Avec l’archive**, remplacer les fichiers du dossier LOCAL par la nouvelle version, retirer les modèles abandonnés et refaire **Fetch**. Ce bouton relit le dossier local. Il ne télécharge pas les changements de GitHub pour cette source.
-
-**Avec Git sur le contrôleur**, on peut aussi cloner la branche directement dans le dossier LOCAL initialement absent. Utiliser un compte ayant accès aux fichiers d’ADS et une [clé de déploiement GitHub en lecture seule](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#deploy-keys) dédiée au dépôt. Depuis `Plugins/ADSModule/DeploymentTemplates/`, exécuter la première commande une fois, puis la seconde à chaque mise à jour avant **Fetch**.
-
-```sh
-git clone --branch main --single-branch git@github.com:Casimodo/amp_repo.git LOCAL-Casimodo-main
-git -C LOCAL-Casimodo-main pull --ff-only
-```
-
-Le nom GitHub direct est `Casimodo/amp_repo:main`. Son utilisation en privé dépend de l’accès Git non interactif du compte qui exécute ADS. Elle n’a pas été vérifiée ici. Ne jamais coller de jeton dans le nom de la source. Pour une instance existante, sauvegarder ses données, l’arrêter et vérifier la configuration de l’instance après actualisation du modèle.
 
 ## Linux · Dedicated Host pour Valley
 
@@ -71,6 +63,10 @@ stdin_console = true
 
 Pour mettre à jour, arrêter proprement, sauvegarder `serverdata/` et `dtserver.toml`, puis mettre à niveau manuellement le jeu, dtserver et les clients compatibles. Éviter qu’un second gestionnaire lance le même serveur en parallèle.
 
+## Proposer un jeu ou signaler un problème
+
+Tu peux aussi [ouvrir une issue sur GitHub](https://github.com/Casimodo/amp_repo/issues/new). Pour proposer un jeu, indique son nom, le système souhaité et, si possible, un lien vers sa documentation serveur. Pour un problème, précise le modèle, la version d’AMP et le message d’erreur. Masque les adresses privées, identifiants, jetons et invitations de partie avant de partager un journal.
+
 ## Ajouter et maintenir un modèle
 
 1. Vérifier la documentation de l’application et le [catalogue CubeCoders](https://github.com/CubeCoders/AMPTemplates). Identifier l’exécutable serveur, les systèmes pris en charge, les ports, la commande d’arrêt et les données persistantes.
@@ -79,4 +75,4 @@ Pour mettre à jour, arrêter proprement, sauvegarder `serverdata/` et `dtserver
 4. Exécuter `node validate.mjs` avec Node.js 20 ou plus récent. Le contrôle vérifie la liste de fichiers, les JSON, les identifiants, les références et les ports principaux. Il ne détecte pas les secrets à l’intérieur des fichiers autorisés.
 5. Tester sur une instance isolée avant publication. Vérifier installation, démarrage, connexion, arrêt propre, restauration et mise à jour. Relire `git diff --cached` avant chaque commit.
 
-Les clés, jetons, invitations, journaux, sauvegardes, binaires, réglages locaux et outils personnels restent hors du dépôt. Ne pas utiliser `git add -f` pour contourner la liste de publication.
+Les clés, jetons, invitations privées, journaux, sauvegardes, binaires, réglages locaux et outils personnels restent hors du dépôt. Ne pas utiliser `git add -f` pour contourner la liste de publication.
