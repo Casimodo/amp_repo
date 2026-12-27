@@ -16,7 +16,7 @@ Passe me voir en live sur Twitch ! Sur Discord, viens partager ta configuration,
    ```
 
 3. Clique sur **Fetch Latest** (ou **Fetch**), puis actualise la page.
-4. Dans **Create Instance**, cherche **Dirt Town** ou **Casimodo**. Choisis le modèle adapté à ta machine et désactive le démarrage automatique le temps de préparer les fichiers.
+4. Dans **Create Instance**, tape **Tonton** pour retrouver tous les jeux et services de cette collection. Leurs noms commencent par `[Tonton]`, par exemple `[Tonton] Dirt Town - dtserver (Windows)`. Choisis le modèle adapté à ta machine et désactive le démarrage automatique le temps de préparer les fichiers.
 
 AMP récupère les modèles directement depuis ce dépôt public. Aucun ZIP ni identifiant GitHub n’est nécessaire. [Consulter le guide de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp).
 
@@ -68,6 +68,8 @@ Pour mettre à jour, arrêter proprement, sauvegarder `serverdata/` et `dtserver
 Tu peux aussi [ouvrir une issue sur GitHub](https://github.com/Casimodo/amp_repo/issues/new). Pour proposer un jeu, indique son nom, le système souhaité et, si possible, un lien vers sa documentation serveur. Pour un problème, précise le modèle, la version d’AMP et le message d’erreur. Masque les adresses privées, identifiants, jetons et invitations de partie avant de partager un journal.
 
 ## Ajouter et maintenir un modèle
+
+AMP ajoute le préfixe `[Tonton]` depuis le fichier `manifest.json`. Garde le nom du jeu ou du service seul dans les champs `Meta.DisplayName` et `App.DisplayName` pour éviter de répéter le préfixe.
 
 1. Vérifier la documentation de l’application et le [catalogue CubeCoders](https://github.com/CubeCoders/AMPTemplates). Identifier l’exécutable serveur, les systèmes pris en charge, les ports, la commande d’arrêt et les données persistantes.
 2. Suivre le [guide Generic](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module). Placer à la racine un `.kvp` et ses manifestes JSON avec un nom court en minuscules. Générer un nouvel UUID pour `Meta.AppConfigId` et le conserver au fil des versions. Incrémenter `Meta.ConfigVersion` à chaque évolution du modèle.
