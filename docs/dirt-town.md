@@ -23,11 +23,28 @@ Le [coordinateur de Jeferson Henrique](https://github.com/jeferson-henrique/dirt
 
 1. Prévoir Linux x86-64 avec glibc, OpenSSL, Bash, wget, certificats CA et GNU coreutils. Réserver **47852/TCP** dans AMP. Pour une partie par Internet, acheminer ce port vers la machine et vérifier qu’elle dispose d’une IPv4 publique accessible.
 2. Lancer **Update** dans l’instance pour installer le [binaire Linux 0.6.9](https://github.com/jeferson-henrique/dirt-town-dedicated-host/releases/tag/v0.6.9). L’installateur vérifie le SHA-256 avant la première installation et conserve un exécutable déjà installé. Le coordinateur peut ensuite se mettre à jour lui-même. Vérifier son redémarrage après une mise à jour.
-3. Renseigner **Dirt Town → Réseau → IPv4 publique** sans port et déposer **une copie** de la sauvegarde Valley dans `dirttownhost/valley.save`. Les chemins sont relatifs au dossier de l’instance.
-4. Démarrer, puis chercher l’invitation dans `dirttownhost/home/.local/share/dirt-town-dedicated-host/convite-amigos.txt`. Si elle manque, vérifier le journal et le dossier `~/.local/share/dirt-town-dedicated-host/` du compte de service. Partager l’invitation en privé.
+3. Renseigner **Dirt Town → Réseau → IPv4 publique** sans port. Dans **File Manager**, ouvrir le dossier qui contient déjà le fichier `dirttown-dedicated-host`. Déposer **une copie** de la sauvegarde Valley à côté de cet exécutable et la nommer exactement `valley.save`. Si l’exécutable est visible dès l’ouverture, rester à ce niveau. Le modèle a déjà créé le dossier de l’application.
+4. Cliquer sur **Play**, puis chercher l’invitation dans `home/.local/share/dirt-town-dedicated-host/convite-amigos.txt` à partir du dossier de l’exécutable. Si elle manque, vérifier le journal et le dossier `~/.local/share/dirt-town-dedicated-host/` du compte de service. Partager l’invitation en privé.
 5. Chaque joueur installe **Connect** sous Windows depuis les [versions du projet](https://github.com/jeferson-henrique/dirt-town-dedicated-host/releases). Vérifier que Connect prend en charge la version Steam installée avant de confier une vraie sauvegarde au coordinateur.
 
 Sauvegarder tout `dirttownhost/`, y compris `home/`, une fois la salle vide et l’instance arrêtée. Un simple état « Running » dans AMP indique que le processus a démarré. Vérifier l’invitation et tester une reconnexion.
+
+### Si Play affiche `/bin/bash failed with exit code 1`
+
+Lire la dernière ligne de la console. Le message « Importer une copie de valley.save » des anciennes versions signifie que le contrôle préalable n’a pas trouvé de fichier non vide à l’emplacement attendu. À ce stade, le coordinateur n’a pas encore ouvert la sauvegarde.
+
+Dans **File Manager**, ces deux fichiers doivent apparaître dans la même liste.
+
+```text
+├── dirttown-dedicated-host
+└── valley.save
+```
+
+- Si un second dossier `dirttownhost` contient la sauvegarde, en copier le fichier un niveau plus haut, à côté de l’exécutable. Conserver l’original et ne pas écraser une sauvegarde existante.
+- Vérifier les minuscules, l’extension unique `.save`, une taille supérieure à zéro et les droits de lecture du compte AMP. Si le transfert est incomplet, réimporter une copie.
+- Utiliser une vraie sauvegarde de la carte Valley. Renommer une archive ZIP ou la sauvegarde d’une autre carte ne la convertit pas.
+
+Relancer **Play**. La correction de l’emplacement suffit pour refaire le test avec l’ancien modèle.
 
 ## Windows
 
