@@ -16,7 +16,7 @@ Casimodo/amp_repo:main
 
 1. Clique sur **Fetch Latest** (ou **Fetch**), puis actualise la page.
 2. Ouvre **Create Instance** et recherche **Tonton**. Les modèles de la collection portent le préfixe `[Tonton]`.
-3. Choisis un modèle dans le catalogue et suis son guide avant le premier démarrage.
+3. Choisis un modèle dans le catalogue et suis son guide avant le premier démarrage. Pour [Relais Valley](docs/dirt-town.md#relais-valley), lance **Update** dans l’instance avant **Play**.
 
 Pour récupérer les nouveaux modèles, relance **Fetch Latest** et actualise la page. Pour mettre à jour un serveur existant, consulte le guide du jeu et sauvegarde tes données avant toute modification. [Aide de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp)
 

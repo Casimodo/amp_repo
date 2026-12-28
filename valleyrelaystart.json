@@ -1,0 +1,10 @@
+[
+    {
+        "UpdateStageName": "Vérifier les quatre fichiers du Relais Valley",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "Executable",
+        "UpdateSourceData": "/usr/bin/node",
+        "UpdateSourceArgs": "-e \"const fs=require('node:fs'),path=require('node:path'),root=process.argv[1]; const missing=['server.mjs','index.html','site.js','site.css'].filter(name=>{try {const f=fs.statSync(path.join(root,name));return !f.isFile() || !f.size} catch {return true}}); if(missing.length){console.error('Relais Valley : fichiers absents ou vides dans '+root+' : '+missing.join(', ')+'. Lance Update dans cette instance ou extrais les quatre fichiers du site ici, sans sous-dossier.');process.exitCode=1}\" \"{{$FullRootDir}}\"",
+        "SkipOnFailure": false
+    }
+]

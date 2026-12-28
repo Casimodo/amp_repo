@@ -1,0 +1,38 @@
+[
+    {
+        "UpdateStageName": "Installer la page du Relais Valley",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "FetchURL",
+        "UpdateSourceData": "https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/index.html",
+        "UnzipUpdateSource": false,
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Installer les styles du Relais Valley",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "FetchURL",
+        "UpdateSourceData": "https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/site.css",
+        "UnzipUpdateSource": false,
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Installer le client web du Relais Valley",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "FetchURL",
+        "UpdateSourceData": "https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/site.js",
+        "UnzipUpdateSource": false,
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    },
+    {
+        "UpdateStageName": "Installer le serveur du Relais Valley",
+        "UpdateSourcePlatform": "Linux",
+        "UpdateSource": "FetchURL",
+        "UpdateSourceData": "https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/server.mjs",
+        "UnzipUpdateSource": false,
+        "OverwriteExistingFiles": true,
+        "SkipOnFailure": false
+    }
+]

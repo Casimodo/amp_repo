@@ -16,6 +16,8 @@
 # Dirt Town — Relais Valley
 !/valleyrelay.kvp
 !/valleyrelayports.json
+!/valleyrelayupdates.json
+!/valleyrelaystart.json
 !/valleyrelay/
 /valleyrelay/*
 !/valleyrelay/server.mjs

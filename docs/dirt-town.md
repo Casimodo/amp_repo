@@ -26,10 +26,28 @@ Le site conserve une partie Valley commune. Un seul hôte réserve la partie, la
 En local, extraire le catalogue dans le dossier `LOCAL-Casimodo-main` du répertoire `Plugins/ADSModule/DeploymentTemplates` d’ADS. Si une ancienne version est déjà installée, sauvegarder ce dossier hors de `DeploymentTemplates`, puis le remplacer par le contenu de la nouvelle archive pour éliminer les modèles obsolètes. Conserver les dossiers de données des instances. Dans **Configuration Repositories**, ajouter `LOCAL/Casimodo:main` puis actualiser le catalogue. Voir le [guide des modèles locaux de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp). L’accès SFTP à une instance de jeu seule ne donne pas forcément accès au dossier d’ADS.
 
 1. Une fois le modèle ajouté à ADS, créer **[Tonton] Dirt Town - Relais Valley (Linux)**, démarrage automatique désactivé. Choisir le port TCP, par défaut **47853**. Prévoir une version maintenue de Node.js (22 ou 24 recommandé) disponible dans `/usr/bin/node`. Le modèle demande le paquet `nodejs` en conteneur Debian. Vérifier la version fournie par l’hôte. Aucun paquet npm requis.
-2. Dans **File Manager** ou en [SFTP AMP](https://discourse.cubecoders.com/t/how-do-i-connect-to-amp-via-sftp-to-move-files-around/1823), déposer ensemble [server.mjs](../valleyrelay/server.mjs), [index.html](../valleyrelay/index.html), [site.css](../valleyrelay/site.css) et [site.js](../valleyrelay/site.js) à la racine de l’application `valleyrelay/`. Si File Manager ouvre déjà cette racine, éviter de créer un second dossier. L’installation est manuelle.
+2. À partir de la révision 2 du modèle, cliquer sur **Update** dans l’instance. AMP télécharge les quatre fichiers de la [version du site épinglée](https://github.com/Casimodo/amp_repo/tree/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay) depuis `raw.githubusercontent.com`. Attendre la fin des quatre étapes. **Fetch Latest** actualise le catalogue d’ADS. **Update** installe le site dans l’instance.
 3. Cliquer sur **Play**. La console doit afficher `Relais Valley prêt`. Le service démarre par défaut en HTTP sur `127.0.0.1` et crée `data/` à côté de `server.mjs`. Une seule instance doit utiliser ce dossier. Pour arrêter, envoyer `stop` dans la console AMP.
 4. Choisir une des configurations HTTPS ci-dessous et redémarrer. Réserver un nom de domaine ou sous-domaine à ce site. Les chemins commencent à la racine `/`.
 5. Ouvrir `data/access.json` en privé dans AMP. Saisir la clé `admin` sur le site pour gérer les invitations, le premier import, le déblocage et les restaurations. Garder cette clé pour soi.
+
+### Si Node affiche « Cannot find module '/AMP/valleyrelay/server.mjs' »
+
+Node a démarré mais ne trouve pas le fichier de lancement. Arrêter l’application et ouvrir **File Manager**. Sur la révision 2, essayer **Update**. Si les étapes du Relais sont absentes (ancien modèle) ou si le serveur ne peut pas accéder à GitHub, déposer les quatre fichiers ci-dessous via **File Manager** ou le [SFTP AMP](https://discourse.cubecoders.com/t/how-do-i-connect-to-amp-via-sftp-to-move-files-around/1823).
+
+Dans le conteneur, le dossier attendu est `/AMP/valleyrelay/`. Si AMP ouvre directement le dossier de l’application, déposer les fichiers à ce niveau. Si le gestionnaire affiche le dossier `valleyrelay` de l’instance, l’ouvrir une seule fois.
+
+```text
+valleyrelay/
+├── server.mjs
+├── index.html
+├── site.css
+└── site.js
+```
+
+Téléchargements directs pour une installation manuelle — [server.mjs](https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/server.mjs), [index.html](https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/index.html), [site.css](https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/site.css) et [site.js](https://raw.githubusercontent.com/Casimodo/amp_repo/2d1352bda703d338c41a84a0bcab5544afe960e4/valleyrelay/site.js).
+
+Si les fichiers sont dans un sous-dossier supplémentaire, copier uniquement ces quatre fichiers au niveau attendu. Vérifier la casse des noms, notamment `server.mjs`, et l’absence d’extension `.txt`. Préserver le dossier `data/` existant. Cliquer sur **Play** et vérifier le message `Relais Valley prêt`.
 
 ### Inviter ses amis
 
@@ -56,7 +74,7 @@ Seul l’hôte peut modifier ou retirer le lien de la partie. Les invitations St
 
 Les cinq dernières versions incluent la version courante. Chaque version conserve son aperçu JPG (8 Mio maximum, dimensions maximales de 4096 × 4096). Cliquer sur la miniature pour agrandir la carte. Les anciennes sauvegardes sans image restent accessibles en `.save`. Si le jeu n’a produit aucun JPG, cocher **Cette sauvegarde n’a pas d’aperçu** pour publier sans image.
 
-Sur une partie libre, **Restaurer** reprend la sauvegarde et son aperçu dans une nouvelle version et applique la même limite. Les fichiers identiques sont dédupliqués. Prévoir l’espace pour cinq sauvegardes et un transfert temporaire. Conserver une sauvegarde AMP indépendante de tout `data/`, instance arrêtée. Pour mettre à jour, remplacer uniquement les quatre fichiers de l’application.
+Sur une partie libre, **Restaurer** reprend la sauvegarde et son aperçu dans une nouvelle version et applique la même limite. Les fichiers identiques sont dédupliqués. Prévoir l’espace pour cinq sauvegardes et un transfert temporaire. Conserver une sauvegarde AMP indépendante de tout `data/`, instance arrêtée. **Update** réinstalle la version référencée par le modèle et remplace les quatre fichiers de l’application, y compris les personnalisations locales éventuelles. Le dossier `data/` est conservé.
 
 L’API contrôle la taille (1 Kio à 512 Mio), l’empreinte SHA-256, l’en-tête Valley observé sur Dirt Town 0.2.0 (format 41) et la progression du compteur de simulation. Une mise à jour du jeu peut imposer d’adapter le lecteur. Ces contrôles ne prouvent ni que la partie est jouable ni qu’une autre carte Valley plus avancée appartient au même monde. Vérifier le fichier avant de publier.
 

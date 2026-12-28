@@ -7,6 +7,30 @@ import { once } from 'node:events';
 import { createHash, randomUUID } from 'node:crypto';
 import { relay } from './server.mjs';
 
+test('AMP installe les quatre fichiers à la racine avant le lancement', () => {
+  const read = name => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+  const model = read('valleyrelay.kvp').split(/\r?\n/);
+  assert(model.includes('App.RootDir=./valleyrelay/'));
+  assert(model.includes('App.CommandLineArgs="{{$FullRootDir}}server.mjs" {{$WebPort}}'));
+  assert(model.includes('App.UpdateSources=@IncludeJson[valleyrelayupdates.json]'));
+  assert(model.includes('App.PreStartStages=@IncludeJson[valleyrelaystart.json]'));
+  const stages = JSON.parse(read('valleyrelayupdates.json'));
+  const files = ['index.html','server.mjs','site.css','site.js'];
+  const urls = stages.map(stage => new URL(stage.UpdateSourceData));
+  assert.deepEqual(urls.map(url => url.pathname.split('/').pop()).sort(), files);
+  assert.equal(new Set(urls.map(url => new URL('.', url).href)).size, 1);
+  for (const stage of stages) {
+    assert.match(stage.UpdateSourceData, /^https:\/\/raw\.githubusercontent\.com\/Casimodo\/amp_repo\/[a-f0-9]{40}\/valleyrelay\/[\w.]+$/);
+    assert.equal(stage.UpdateSource, 'FetchURL');
+    assert.equal(stage.UpdateSourcePlatform, 'Linux');
+    assert(!stage.UpdateSourceTarget && !stage.UnzipUpdateSource && !stage.SkipOnFailure);
+    assert(stage.OverwriteExistingFiles);
+  }
+  const [check] = JSON.parse(read('valleyrelaystart.json'));
+  assert.equal(check.SkipOnFailure, false);
+  for (const file of files) assert(check.UpdateSourceArgs.includes("'" + file + "'"));
+});
+
 const hash = data => createHash('sha256').update(data).digest('hex');
 function preview(tick) {
   // JPEG de test de 1 px, différencié par un commentaire de 1 octet.
@@ -39,7 +63,7 @@ test('Relais Valley • sessions, transferts, récupération et conservation', a
   }
   t.after(async () => {
     if (srv.listening) await stop();
-    fs.rmSync(dir,{recursive:true});
+    await fs.promises.rm(dir,{recursive:true,maxRetries:4,retryDelay:100});
   });
   await start();
   const keys = JSON.parse(fs.readFileSync(join(dir,'access.json')));
