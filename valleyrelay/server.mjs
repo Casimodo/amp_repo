@@ -1,6 +1,7 @@
 import * as fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
+import { isIPv4 } from 'node:net';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -254,13 +255,20 @@ export function relay(dir, tls) {
   return server;
 }
 
+export function listenAddress(ip, tls, proxy) {
+  // Les anciennes instances et les démarrages manuels sans IP gardent leur portée initiale.
+  if (ip === undefined) return tls || proxy ? '0.0.0.0' : '127.0.0.1';
+  if (!isIPv4(ip)) throw Error('IPv4 invalide. Vérifie Network and Ports dans AMP.');
+  return ip;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = join(here, 'data');
   const port = Number(process.argv[2] ?? 47853);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Port incorrect.');
   const tls = fs.existsSync(join(dir,'cert.pem')) || fs.existsSync(join(dir,'key.pem'))
     ? { cert:fs.readFileSync(join(dir,'cert.pem')), key:fs.readFileSync(join(dir,'key.pem')) } : null;
-  const bind = tls || fs.existsSync(join(dir, 'proxy.enabled')) ? '0.0.0.0' : '127.0.0.1';
+  const bind = listenAddress(process.argv[3], tls, fs.existsSync(join(dir, 'proxy.enabled')));
   const server = relay(dir, tls);
   const input = createInterface({input:process.stdin});
   function stop() {
@@ -272,8 +280,21 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   input.on('line', line => { if (line.trim() === 'stop') stop(); });
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
+  server.once('error', error => {
+    if (error.code === 'EADDRNOTAVAIL') {
+      console.error("L’IP " + bind + " n’est pas disponible dans cette instance. Vérifie Network and Ports et le réseau Docker.");
+    } else if (error.code === 'EADDRINUSE') {
+      console.error("Le port TCP " + port + " est déjà utilisé sur " + bind + ". Vérifie Network and Ports.");
+    } else throw error;
+    input.close();
+    process.stdin.pause();
+    process.exitCode = 1;
+  });
   server.listen(port, bind, () => {
     console.log("Relais Valley prêt sur " + (tls ? 'https' : 'http') + "://" + bind + ":" + port);
+    if (!tls && !bind.startsWith('127.')) {
+      console.warn('HTTP sans chiffrement. Réserve ce port au proxy HTTPS et utilise son URL pour te connecter.');
+    }
     console.log('Clés privées dans data/access.json. Une seule instance par dossier.');
   });
 }

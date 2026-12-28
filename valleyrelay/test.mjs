@@ -5,7 +5,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
 import { createHash, randomUUID } from 'node:crypto';
-import { relay } from './server.mjs';
+import { listenAddress, relay } from './server.mjs';
+
+test('adresse IPv4 de l’instance prioritaire avec et sans HTTPS', () => {
+  for (const tls of [false,true]) {
+    for (const proxy of [false,true]) {
+      for (const ip of ['192.0.2.10','127.0.0.1','0.0.0.0']) {
+        assert.equal(listenAddress(ip,tls,proxy),ip);
+      }
+      assert.equal(listenAddress(undefined,tls,proxy),tls || proxy ? '0.0.0.0' : '127.0.0.1');
+    }
+  }
+  for (const ip of ['','localhost','{{$ApplicationIPBinding}}','::','999.0.0.1']) {
+    assert.throws(() => listenAddress(ip,false,false), /IPv4 invalide/);
+  }
+});
 
 test('AMP installe les quatre fichiers à la racine avant le lancement', () => {
   const read = name => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
