@@ -4,8 +4,9 @@ import * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
+import { runInNewContext } from 'node:vm';
 import { createHash, randomUUID } from 'node:crypto';
-import { listenAddress, relay } from './server.mjs';
+import { instanceAddress, listenAddress, relay } from './server.mjs';
 
 test('adresse IPv4 de l’instance prioritaire avec et sans HTTPS', () => {
   for (const tls of [false,true]) {
@@ -21,11 +22,40 @@ test('adresse IPv4 de l’instance prioritaire avec et sans HTTPS', () => {
   }
 });
 
+test('adresse publique de la salle et écoute directe ou derrière un proxy', async () => {
+  const config = (host, mode = 'amp', tls = false, ip = '0.0.0.0') =>
+    instanceAddress(ip, tls, false, 47853, mode, host);
+  assert.deepEqual(await config(''), {bind:'0.0.0.0', publicOrigin:''});
+  assert.deepEqual(await config('Valley.example', 'amp', false, '127.0.0.1'),
+    {bind:'127.0.0.1', publicOrigin:'https://valley.example'});
+  assert.deepEqual(await config('https://valley.example:8443/'),
+    {bind:'0.0.0.0', publicOrigin:'https://valley.example:8443'});
+  assert.deepEqual(await config('192.0.2.10','direct',true),
+    {bind:'192.0.2.10', publicOrigin:'https://192.0.2.10:47853'});
+  assert.deepEqual(await config('localhost:443','direct',true),
+    {bind:'127.0.0.1', publicOrigin:'https://localhost'});
+  await assert.rejects(config('192.0.2.10','direct',true,'127.0.0.1'), /Network and Ports/);
+  await assert.rejects(config('','direct'), /IPv4/);
+  await assert.rejects(config('valley.example','unknown'), /mode/);
+  for (const host of ['0.0.0.0','127.1','999.0.0.1','::1','bad..name','-test.example','0x7f.1',
+    'http://site.example','user@site.example','site.example:0','site.example:65536',
+    'site.example/#key=secret','site.example/path','site.example?test','site.example" arg']) {
+    await assert.rejects(config(host), /IPv4/);
+  }
+});
+
 test('AMP installe les quatre fichiers à la racine avant le lancement', () => {
   const read = name => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const model = read('valleyrelay.kvp').split(/\r?\n/);
   assert(model.includes('App.RootDir=./valleyrelay/'));
-  assert(model.includes('App.CommandLineArgs="{{$FullRootDir}}server.mjs" {{$WebPort}} {{$ApplicationIPBinding}}'));
+  assert(model.includes('Meta.ConfigManifest=valleyrelayconfig.json'));
+  const [host,mode] = JSON.parse(read('valleyrelayconfig.json'));
+  assert.equal(host.FieldName, 'PublicHost');
+  assert.equal(host.DefaultValue, '');
+  assert.equal(mode.FieldName, 'BindingMode');
+  assert.equal(mode.DefaultValue, 'amp');
+  assert.deepEqual(Object.keys(mode.EnumValues).sort(), ['amp','direct']);
+  assert(model.includes('App.CommandLineArgs="{{$FullRootDir}}server.mjs" {{$WebPort}} {{$ApplicationIPBinding}} {{BindingMode}} "{{PublicHost}}"'));
   assert(model.includes('App.UpdateSources=@IncludeJson[valleyrelayupdates.json]'));
   assert(model.includes('App.PreStartStages=@IncludeJson[valleyrelaystart.json]'));
   const stages = JSON.parse(read('valleyrelayupdates.json'));
@@ -46,6 +76,44 @@ test('AMP installe les quatre fichiers à la racine avant le lancement', () => {
 });
 
 const hash = data => createHash('sha256').update(data).digest('hex');
+test('page HTTP hors localhost — saisie des clés et transferts sans crypto.subtle', async () => {
+  const script = fs.readFileSync(new URL('./site.js', import.meta.url), 'utf8');
+  const elements = new Map();
+  function element(id) {
+    if (!elements.has(id)) elements.set(id, {
+      value:'', disabled:false, classList:{toggle() {}}, after() {}, removeAttribute() {},
+      querySelector:element, querySelectorAll:() => [], replaceChildren() {}
+    });
+    return elements.get(id);
+  }
+  const sessionStorage = {};
+  const context = {
+    location:new URL('http://valley.example:47853/'), window:{isSecureContext:false, addEventListener() {}},
+    document:{getElementById:element, createElement:() => ({}), querySelectorAll:() => []},
+    URLSearchParams, sessionStorage, localStorage:{}, setInterval() {}, setTimeout,
+    crypto:{getRandomValues:array => crypto.getRandomValues(array)},
+    fetch:async (url,{headers}) => ({
+      ok:true, json:async () => ({admin:headers.Authorization === 'Bearer admin-test', versions:[], lease:null})
+    })
+  };
+  runInNewContext(script,context);
+  assert.equal(element('button').disabled,false);
+  for (const role of ['admin','players']) {
+    element('name').value = 'Test';
+    element('key').value = role + '-test';
+    element('enter').onsubmit({preventDefault() {}});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(sessionStorage.keyValley,role + '-test');
+    assert.equal(element('invite').hidden,role !== 'admin');
+  }
+  await element('claim').onclick();
+  assert.match(context.localStorage.sessionValley, /^[a-f0-9]{36}$/);
+  for (const length of [0,1,55,56,63,64,65,120,4194305]) {
+    const data = new Uint8Array(length).fill(0xa5);
+    assert.equal(await context.sha(data.buffer),hash(data));
+  }
+});
+
 function preview(tick) {
   // JPEG de test de 1 px, différencié par un commentaire de 1 octet.
   const pixel = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJVAA//Z', 'base64');
@@ -65,8 +133,8 @@ function save(tick) {
 test('Relais Valley • sessions, transferts, récupération et conservation', async t => {
   const dir = fs.mkdtempSync(join(tmpdir(), 'valley-relay-'));
   let srv, url;
-  async function start() {
-    srv = relay(dir).listen(0,'127.0.0.1');
+  async function start(publicOrigin) {
+    srv = relay(dir, null, publicOrigin).listen(0,'127.0.0.1');
     await once(srv,'listening');
     url = 'http://127.0.0.1:' + srv.address().port;
   }
@@ -79,7 +147,7 @@ test('Relais Valley • sessions, transferts, récupération et conservation', a
     if (srv.listening) await stop();
     await fs.promises.rm(dir,{recursive:true,maxRetries:4,retryDelay:100});
   });
-  await start();
+  await start('https://valley.example:8443');
   const keys = JSON.parse(fs.readFileSync(join(dir,'access.json')));
   const admin = { key:keys.admin, token:randomUUID() };
   const alice = { key:keys.players, token:randomUUID() };
@@ -107,9 +175,11 @@ test('Relais Valley • sessions, transferts, récupération et conservation', a
   await t.test('invitation joueur et séparation des droits', async () => {
     await call({},'invite',null,{},401);
     await call(alice,'invite',null,{},403);
-    const { fragment } = await call(admin,'invite');
+    const { fragment, publicOrigin } = await call(admin,'invite');
+    assert.equal(publicOrigin, 'https://valley.example:8443');
     assert.equal(fragment, '#key=' + keys.players);
-    const link = new URL('/' + fragment, url);
+    const link = new URL('/' + fragment, publicOrigin || url);
+    assert.equal(link.origin, publicOrigin);
     const guest = {key:new URLSearchParams(link.hash.slice(1)).get('key'), token:''};
     assert.equal((await call(guest,'state',null,{'X-Invite':'1'})).admin, false);
     await call(admin,'state',null,{'X-Invite':'1'},403);
@@ -161,6 +231,7 @@ test('Relais Valley • sessions, transferts, récupération et conservation', a
     const [host,other] = claims[0].lease ? [alice,bob] : [bob,alice];
     await stop();
     await start();
+    assert.equal((await call(admin,'invite')).publicOrigin, '');
     const st = await call(host,'state');
     id = st.lease.id;
     assert(st.lease.mine);

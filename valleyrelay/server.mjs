@@ -2,9 +2,10 @@ import * as fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import { isIPv4 } from 'node:net';
+import { lookup } from 'node:dns/promises';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { domainToASCII, fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { createInterface } from 'node:readline';
 
@@ -119,7 +120,7 @@ async function storeUpload(req, path, imagePath) {
   } finally { await file.close(); }
 }
 
-export function relay(dir, tls) {
+export function relay(dir, tls, publicOrigin = '') {
   fs.mkdirSync(dir, { recursive:true, mode:0o700 });
   const access = join(dir, 'access.json'), index = join(dir, 'state.json');
   if (!fs.existsSync(access)) atomic(access, { admin:secret(), players:secret() });
@@ -178,7 +179,7 @@ export function relay(dir, tls) {
       if (admin && h['x-invite'] === '1') fail(403, 'La clé administrateur doit être saisie sur le site.');
       if (method === 'GET' && url === '/api/invite') {
         if (!admin) fail(403, 'Accès administrateur requis.');
-        return json({ fragment:'#key=' + keys.players });
+        return json({ fragment:'#key=' + keys.players, publicOrigin });
       }
       const token = h['x-session'] ?? '';
       const owner = () => !!state.lease && equal(token, state.lease.token);
@@ -262,14 +263,42 @@ export function listenAddress(ip, tls, proxy) {
   return ip;
 }
 
+export async function instanceAddress(ip, tls, proxy, port, mode = 'amp', host = '') {
+  const bind = listenAddress(ip, tls, proxy);
+  if (!['amp', 'direct'].includes(mode)) throw Error('Vérifie le mode d’écoute dans Relais Valley.');
+  const value = host.trim().toLowerCase();
+  if (!value && mode === 'amp') return { bind, publicOrigin:'' };
+
+  // Ne jamais accepter de chemin, d’identifiants ou de clé dans l’adresse publique.
+  const match = /^(?:https:\/\/)?([a-z0-9.-]{1,253})(?::([1-9]\d{0,4}))?\/?$/.exec(value);
+  const name = match?.[1];
+  const publicPort = Number(match?.[2] ?? (tls ? port : 443));
+  const domain = name && (name === 'localhost' || name.includes('.')) && domainToASCII(name) === name &&
+    name.split('.').every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label));
+  if (!name || name === '0.0.0.0' || (!isIPv4(name) && !domain) || publicPort > 65535)
+    throw Error('Relais Valley — renseigne une IPv4 ou un domaine valide, par exemple valley.exemple.fr ou valley.exemple.fr:47853.');
+  const publicOrigin = 'https://' + name + (publicPort === 443 ? '' : ':' + publicPort);
+  if (mode === 'amp') return { bind, publicOrigin };
+
+  let address = name;
+  if (!isIPv4(name)) {
+    try { address = (await lookup(name, { family:4 })).address; }
+    catch { throw Error('Relais Valley — impossible de résoudre le domaine en IPv4. Vérifie le DNS ou utilise le mode AMP.'); }
+  }
+  if (address === '0.0.0.0' || (bind !== '0.0.0.0' && bind !== address))
+    throw Error('Relais Valley — adresse incompatible avec Network and Ports. Vérifie l’IPv4 ou utilise le mode AMP.');
+  return { bind:address, publicOrigin };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const dir = join(here, 'data');
   const port = Number(process.argv[2] ?? 47853);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw Error('Port incorrect.');
   const tls = fs.existsSync(join(dir,'cert.pem')) || fs.existsSync(join(dir,'key.pem'))
     ? { cert:fs.readFileSync(join(dir,'cert.pem')), key:fs.readFileSync(join(dir,'key.pem')) } : null;
-  const bind = listenAddress(process.argv[3], tls, fs.existsSync(join(dir, 'proxy.enabled')));
-  const server = relay(dir, tls);
+  const { bind, publicOrigin } = await instanceAddress(process.argv[3], tls,
+    fs.existsSync(join(dir, 'proxy.enabled')), port, process.argv[4], process.argv[5]);
+  const server = relay(dir, tls, publicOrigin);
   const input = createInterface({input:process.stdin});
   function stop() {
     input.close();
@@ -292,8 +321,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   });
   server.listen(port, bind, () => {
     console.log("Relais Valley prêt sur " + (tls ? 'https' : 'http') + "://" + bind + ":" + port);
+    if (publicOrigin) console.log('Adresse des invitations : ' + publicOrigin + '/');
     if (!tls && !bind.startsWith('127.')) {
-      console.warn('HTTP sans chiffrement. Réserve ce port au proxy HTTPS et utilise son URL pour te connecter.');
+      console.warn('En HTTP, les clés circulent en clair. Réserve ce port à un réseau de confiance ou au proxy HTTPS.');
     }
     console.log('Clés privées dans data/access.json. Une seule instance par dossier.');
   });

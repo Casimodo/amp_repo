@@ -1,0 +1,28 @@
+[
+    {
+        "DisplayName": "IP ou nom de domaine",
+        "Category": "Relais Valley",
+        "Description": "Adresse HTTPS de cette salle pour les invitations. Saisis une IPv4 ou un domaine, avec un port public si nécessaire. Sans port, le site utilise le port AMP avec un certificat local ou 443 derrière un proxy. Laisse vide pour reprendre l’adresse du navigateur. Redémarre après modification.",
+        "Keywords": "ip,domaine,dns,adresse,invitation,https",
+        "FieldName": "PublicHost",
+        "ParamFieldName": "PublicHost",
+        "InputType": "text",
+        "Placeholder": "valley.exemple.fr",
+        "DefaultValue": "",
+        "IncludeInCommandLine": false
+    },
+    {
+        "DisplayName": "Adresse d’écoute",
+        "Category": "Relais Valley",
+        "Description": "Garde le réglage AMP derrière un proxy ou en conteneur. Choisis l’écoute directe uniquement si cette IPv4 ou celle du domaine appartient à l’instance. Le port d’écoute reste celui d’AMP.",
+        "FieldName": "BindingMode",
+        "ParamFieldName": "BindingMode",
+        "InputType": "enum",
+        "EnumValues": {
+            "amp": "Utiliser Network and Ports (AMP)",
+            "direct": "Écouter sur l’IP ou le domaine renseigné"
+        },
+        "DefaultValue": "amp",
+        "IncludeInCommandLine": false
+    }
+]

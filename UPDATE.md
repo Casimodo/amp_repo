@@ -9,4 +9,5 @@
 ### Corrections
 
 - L’installation de Relais Valley récupère les fichiers de la salle pour éviter un échec au premier démarrage.
-- La salle peut désormais écouter sur l’adresse réseau choisie pour le serveur. Les joueurs continuent à la rejoindre avec leur lien privé HTTPS.
+- La salle peut désormais écouter sur l’adresse réseau choisie pour le serveur.
+- Sur un réseau local de confiance, vous pouvez entrer dans la salle avec votre clé en HTTP, réserver la partie et partager vos sauvegardes. Sur Internet, privilégiez HTTPS.
