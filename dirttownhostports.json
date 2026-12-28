@@ -1,9 +1,0 @@
-[
-    {
-        "Protocol": "TCP",
-        "Port": 47852,
-        "Ref": "HostPort",
-        "Name": "Dedicated Host",
-        "Description": "Port fixe du coordinateur Valley"
-    }
-]

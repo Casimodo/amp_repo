@@ -5,7 +5,7 @@ Le [catalogue](README.md#catalogue) regroupe les modèles par jeu ou service. Ch
 ## Préparer les fichiers AMP
 
 1. Vérifie le [catalogue CubeCoders](https://github.com/CubeCoders/AMPTemplates) et la documentation de l’éditeur. Confirme les plateformes, l’exécutable, la procédure d’installation, les ports, la commande d’arrêt et les données à sauvegarder.
-2. Suis le [guide Generic](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module). Garde les fichiers `.kvp` et leurs manifestes JSON à la racine pour la détection par AMP. Choisis un nom court en minuscules commun aux fichiers de chaque variante, comme `dirttownhost.kvp` et `dirttownhostports.json`.
+2. Suis le [guide Generic](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module). Garde les fichiers `.kvp` et leurs manifestes JSON à la racine pour la détection par AMP. Choisis un nom court en minuscules commun aux fichiers de chaque variante, comme `valleyrelay.kvp` et `valleyrelayports.json`.
 3. Génère un UUID propre à chaque modèle pour `Meta.AppConfigId`. Conserve-le au fil des mises à jour et incrémente `Meta.ConfigVersion`. Le préfixe `[Tonton]` provient de `manifest.json`. Évite de le répéter dans `Meta.DisplayName` et `App.DisplayName`.
 
 ## Choisir une image

@@ -1,11 +1,12 @@
 // Validation hors ligne. Ne lance aucune commande des modèles.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const read = file => readFileSync(file, 'utf8');
+// L’index Git conserve les fichiers supprimés jusqu’à la préparation du commit.
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'],
-  { encoding: 'utf8' }).split('\0').filter(Boolean);
+  { encoding: 'utf8' }).split('\0').filter(file => file && existsSync(file));
 const allowed = read('.gitignore').split(/\r?\n/)
   .filter(s => s.startsWith('!/') && !s.endsWith('/')).map(s => s.slice(2));
 assert.deepEqual(files.sort(), allowed.sort(), 'Fichiers Git différents de la liste de publication');

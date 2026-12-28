@@ -3,6 +3,7 @@
 !/.gitignore
 !/.gitattributes
 !/README.md
+!/UPDATE.md
 !/manifest.json
 !/validate.mjs
 
@@ -12,12 +13,16 @@
 /docs/*
 !/docs/dirt-town.md
 
-# Dirt Town — Dedicated Host (Linux)
-!/dirttownhost.kvp
-!/dirttownhostconfig.json
-!/dirttownhostports.json
-!/dirttownhostupdates.json
-!/dirttownhoststart.json
+# Dirt Town — Relais Valley
+!/valleyrelay.kvp
+!/valleyrelayports.json
+!/valleyrelay/
+/valleyrelay/*
+!/valleyrelay/server.mjs
+!/valleyrelay/index.html
+!/valleyrelay/site.css
+!/valleyrelay/site.js
+!/valleyrelay/test.mjs
 
 # Dirt Town — dtserver (Windows)
 !/dirttownserver.kvp

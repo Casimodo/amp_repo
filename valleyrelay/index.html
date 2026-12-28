@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relais Valley · Dirt Town</title>
+  <link rel="stylesheet" href="/site.css">
+  <script type="module" src="/site.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="brand"><svg viewBox="0 0 42 36" width="40" height="36" aria-hidden="true"><path fill="#ffc34d" d="M1 32 17 4h8L9 32zm12 0L29 4h8L21 32zm12 0 8-14 8 14z"/></svg>Relais Valley</div>
+  <div id="account" hidden><span id="who"></span><button class="link" id="logout">Déconnexion</button></div>
+</div></header>
+<main class="wrap">
+  <details class="guide">
+    <summary>
+      <span>Mode d’emploi</span>
+      <span>Un seul joueur héberge. À la fin, il publie la sauvegarde pour le suivant.</span>
+    </summary>
+    <div class="guideBody">
+      <p>Le <strong>lien d’invitation</strong> reçu en privé ouvre cette salle. Le <strong>lien de la partie</strong> permet de rejoindre l’hôte dans Dirt Town. Garde le lien de la salle pour revenir plus tard.</p>
+      <div class="grid">
+        <section>
+          <h2>J’héberge la partie</h2>
+          <ol>
+            <li><strong>Réserve la partie.</strong> Quand la salle est libre, indique ton pseudo si demandé, puis clique sur <b>Prendre la main</b>.</li>
+            <li><strong>Récupère la dernière version.</strong> Jeu fermé, clique sur <b>Installer sur ce PC</b> et sélectionne le dossier <code>saves</code>. Note le nom du fichier créé. Si le bouton est absent, utilise <b>Télécharger</b> et suis les indications Windows ci-dessous.</li>
+            <li><strong>Invite tes amis.</strong> Lance Dirt Town via Steam, charge la copie que tu viens d’installer et héberge la partie. Colle le lien fourni par le jeu dans <b>Lien pour me rejoindre</b>, puis clique sur <b>Partager le lien</b>.</li>
+            <li><strong>Passe la main.</strong> Sauvegarde et ferme le jeu. Clique sur <b>Relire la copie installée</b> ou sélectionne ensemble le <code>.save</code> et son aperçu <code>.jpg</code> avec Ctrl + clic. Vérifie le nom, l’heure et la vue de dessus, puis clique sur <b>Publier et libérer</b>. Attends la confirmation.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Je rejoins un ami</h2>
+          <p>Quand son pseudo apparaît, attends qu’il partage son lien. Clique sur <b>Rejoindre la partie</b>. Si Steam ne s’ouvre pas, utilise <b>Copier le lien</b> et colle-le dans « Rejoindre une partie » dans Dirt Town.</p>
+          <p>L’hôte s’occupe de la sauvegarde. Tu peux rejoindre directement le jeu sans télécharger le fichier.</p>
+          <aside>
+            <strong>Avant de quitter</strong>
+            <p>Fermer le jeu ou le navigateur ne publie rien. Si tu héberges, garde cette page ouverte et vérifie que la nouvelle version apparaît dans l’historique.</p>
+            <p>Utilise <b>Libérer sans publier</b> uniquement si tu n’as aucune progression à transmettre.</p>
+          </aside>
+        </section>
+      </div>
+      <details>
+        <summary>Où placer la sauvegarde sur Windows ?</summary>
+        <p>Jeu fermé, appuie sur <kbd>Windows</kbd> + <kbd>R</kbd>, saisis <code>%APPDATA%\Dirt Town</code> et valide. Ouvre le dossier de ton numéro de compte puis <code>saves</code>.</p>
+        <p>Pour une installation manuelle, garde une copie de secours hors du jeu. Extrais le ZIP et copie les deux fichiers dans <code>saves</code> avec le même nom de base libre, par exemple <code>valley.4.save</code> et <code>valley.4.jpg</code>. Ne remplace aucun fichier existant. Les anciennes versions sans aperçu se téléchargent au format <code>.save</code>.</p>
+      </details>
+      <details>
+        <summary>Que faire si la publication échoue ou si la salle reste occupée ?</summary>
+        <p>Garde une copie du fichier local et clique sur <b>Actualiser</b>. Si la nouvelle version manque et que tu as toujours la main, sélectionne à nouveau ton fichier et réessaie.</p>
+        <p>Si tu as fermé la page, rouvre le lien de la salle dans le même profil du navigateur. Si la réservation reste bloquée, contacte l’administrateur avant de commencer une autre session.</p>
+      </details>
+      <details>
+        <summary>Comment démarrer ou restaurer une partie en tant qu’administrateur ?</summary>
+        <p>Pour le premier import, connecte-toi avec ta clé administrateur, clique sur <b>Prendre la main</b>, sélectionne la sauvegarde de départ et son JPG puis <b>Publier et libérer</b>. Partage ensuite le lien obtenu avec <b>Copier le lien d’invitation</b>. Garde ta clé administrateur privée.</p>
+        <p>La salle conserve les cinq dernières versions. Quand elle est libre, <b>Restaurer</b> remet une ancienne partie en tête de l’historique en créant une nouvelle version.</p>
+      </details>
+    </div>
+  </details>
+  <section id="login">
+    <div class="scene">
+      <small>DIRT TOWN &nbsp; / &nbsp; COOPÉRATION</small>
+      <h1>À qui le tour ?</h1>
+      <p>Récupère la dernière partie Valley, héberge tes amis sur Steam et passe la main en publiant ta sauvegarde.</p>
+      <svg viewBox="0 0 520 230" role="img" aria-label="Bulldozer au pied des montagnes">
+        <circle cx="366" cy="111" r="79" fill="#ffc34d"/>
+        <path fill="#598474" d="M0 164 112 56 160 99 235 31 405 177 520 61V230H0Z"/>
+        <path fill="#a2bc99" d="m235 31-37 34 31-10 26 33-2-26 32 12z"/>
+        <path fill="#2b5b51" d="M0 89 141 167 314 102 469 164 520 125V230H0Z"/>
+        <path fill="#123d36" d="m0 155 139 33 244-14 137-33v89H0Z"/>
+        <g transform="translate(152 66)" stroke="#12332f" stroke-width="5" stroke-linejoin="round">
+          <path fill="#f3a322" d="M49 89 65 34h54l9 33 54 3 6 46H43z"/>
+          <path fill="#b4ddd1" d="M68 43h38l5 31H62Z"/>
+          <path d="M86 43v31m69-6V44h7M59 33h64m45 50h14m-14 9h14m-14 9h14" fill="none"/>
+          <rect fill="#ffc34d" x="30" y="95" width="117" height="21" rx="4"/>
+          <path fill="#e1a33f" d="m155 126 60-19 4 12-61 20z"/>
+          <path fill="#ffd275" d="M208 84q-9 37 9 58h31q-24-20-20-58Z"/>
+          <rect fill="#45655b" x="30" y="109" width="151" height="34" rx="17"/>
+          <g fill="#9cb09c"><circle cx="49" cy="126" r="11"/><circle cx="162" cy="126" r="11"/><circle cx="80" cy="126" r="8"/><circle cx="106" cy="126" r="8"/><circle cx="132" cy="126" r="8"/></g>
+        </g>
+      </svg>
+    </div>
+    <form id="enter">
+      <h2>Rejoindre le chantier</h2>
+      <label for="name">Ton pseudo</label>
+      <input id="name" autocomplete="username" maxlength="32" placeholder="Ex. Camille" required>
+      <label for="key">Clé d’accès</label>
+      <input id="key" type="password" autocomplete="current-password" required placeholder="Clé fournie par l’hôte">
+      <button>Entrer dans la salle →</button>
+      <p>Tu as reçu un lien d’invitation ? Ouvre-le pour entrer directement. Sinon, utilise ta clé Relais Valley. Garde tes identifiants AMP privés.</p>
+    </form>
+  </section>
+  <div id="notice" role="status" hidden></div>
+  <div id="room" hidden>
+    <div class="bar title">
+      <h1>Chantier Valley</h1>
+      <div class="row">
+        <button id="invite" class="secondary" hidden>Copier le lien d’invitation</button>
+        <button id="refresh" class="link">↻ Actualiser</button>
+      </div>
+    </div>
+    <section class="grid">
+      <article class="panel active">
+        <span id="badge"></span>
+        <h2 id="heading"></h2>
+        <p id="detail"></p>
+        <label id="nickname" hidden>Ton pseudo pour héberger
+          <input id="hostName" maxlength="32" placeholder="Ex. Camille" autocomplete="nickname">
+        </label>
+        <div class="row">
+          <button id="claim">Prendre la main</button>
+          <button id="download" class="secondary">Télécharger</button>
+          <button id="install" class="secondary">Installer sur ce PC</button>
+          <button id="release" class="link">Libérer sans publier</button>
+        </div>
+        <p id="installed" hidden></p>
+        <form id="editJoin" hidden>
+          <label for="joinUrl">Lien pour me rejoindre</label>
+          <input id="joinUrl" type="url" autocomplete="off" spellcheck="false" maxlength="2048"
+            placeholder="steam://joinlobby/5275590/…" required>
+          <div class="row">
+            <button type="submit" id="saveJoin">Partager le lien</button>
+            <button type="button" class="link" id="removeJoin">Retirer le lien</button>
+          </div>
+        </form>
+        <div id="joinPanel" hidden>
+          <div class="row">
+            <a id="join" target="_blank" rel="noopener noreferrer">Rejoindre la partie</a>
+            <button class="link" id="copyJoin">Copier le lien</button>
+          </div>
+          <p id="joinHint"></p>
+        </div>
+      </article>
+      <article class="panel" id="publishPanel">
+        <h2>Passer la main</h2>
+        <p id="instructions">Une fois le jeu fermé, sélectionne la partie que tu viens de sauvegarder.</p>
+        <input id="file" type="file" accept=".save,.jpg" multiple aria-label="Sauvegarde Valley et aperçu JPG">
+        <button id="useSlot" class="secondary" hidden>Relire la copie installée</button>
+        <p id="selected" role="status"></p>
+        <div id="missing" hidden>
+          <label for="jpg">Joindre la vue de dessus (.jpg)</label>
+          <input id="jpg" type="file" accept=".jpg">
+          <label class="without"><input type="checkbox" id="noJpg"> Cette sauvegarde n’a pas d’aperçu</label>
+        </div>
+        <img id="localMap" alt="Vue de dessus de la carte à publier" hidden>
+        <button id="publish">Publier et libérer</button>
+      </article>
+    </section>
+    <section class="panel history">
+      <div class="bar"><h2>Historique</h2><small id="count"></small></div>
+      <div id="versions"></div>
+    </section>
+  </div>
+  <dialog id="mapView" aria-labelledby="mapTitle">
+    <div class="bar"><h2 id="mapTitle">Vue de dessus</h2><button class="link" id="closeMap">Fermer</button></div>
+    <img id="fullMap" alt="Vue de dessus de la carte Valley">
+  </dialog>
+</main>
+</body></html>

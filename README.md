@@ -24,7 +24,7 @@ Pour récupérer les nouveaux modèles, relance **Fetch Latest** et actualise la
 
 | Jeu ou service | Modèles et guides d’installation | Statut |
 | --- | --- | --- |
-| [![Dirt Town](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/d94a07a1f6798bd0dfda188926617b9156889f25/header.jpg)](docs/dirt-town.md) | **[Dirt Town](docs/dirt-town.md)** <br> [Linux · Dedicated Host](docs/dirt-town.md#linux) — partager une sauvegarde Valley entre amis <br> [Windows · dtserver](docs/dirt-town.md#windows) — faire tourner le monde en continu | Expérimental |
+| [![Dirt Town](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5275590/d94a07a1f6798bd0dfda188926617b9156889f25/header.jpg)](docs/dirt-town.md) | **[Dirt Town](docs/dirt-town.md)** <br> [Linux · Relais Valley](docs/dirt-town.md#relais-valley) — réserver la partie sur le site et garder cinq versions <br> [Windows · dtserver](docs/dirt-town.md#windows) — faire tourner le monde en continu | Expérimental |
 
 **Expérimental** indique que le modèle reste à tester en conditions réelles dans AMP. Utilise une copie de ta sauvegarde pour les premiers essais.
 

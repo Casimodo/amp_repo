@@ -1,0 +1,185 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as fs from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { once } from 'node:events';
+import { createHash, randomUUID } from 'node:crypto';
+import { relay } from './server.mjs';
+
+const hash = data => createHash('sha256').update(data).digest('hex');
+function preview(tick) {
+  // JPEG de test de 1 px, différencié par un commentaire de 1 octet.
+  const pixel = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAABAAEDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAn/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/AJVAA//Z', 'base64');
+  return Buffer.concat([pixel.subarray(0,2), Buffer.from([255,254,0,3,tick]), pixel.subarray(2)]);
+}
+
+function save(tick) {
+  const b = Buffer.alloc(1100000);
+  b.write('DIGSAVEG');
+  b.writeUInt32LE(41,8);
+  b.writeUInt32LE(24,20);
+  b.write('sites/valley/valley.toml',24);
+  b.writeUInt32LE(tick,48);
+  return b;
+}
+
+test('Relais Valley • sessions, transferts, récupération et conservation', async t => {
+  const dir = fs.mkdtempSync(join(tmpdir(), 'valley-relay-'));
+  let srv, url;
+  async function start() {
+    srv = relay(dir).listen(0,'127.0.0.1');
+    await once(srv,'listening');
+    url = 'http://127.0.0.1:' + srv.address().port;
+  }
+  async function stop() {
+    srv.close();
+    srv.closeAllConnections();
+    await once(srv,'close');
+  }
+  t.after(async () => {
+    if (srv.listening) await stop();
+    fs.rmSync(dir,{recursive:true});
+  });
+  await start();
+  const keys = JSON.parse(fs.readFileSync(join(dir,'access.json')));
+  const admin = { key:keys.admin, token:randomUUID() };
+  const alice = { key:keys.players, token:randomUUID() };
+  const bob = { key:keys.players, token:randomUUID() };
+  let base = 0, id = '';
+  async function call(who, action, body, other = {}, expected = 200) {
+    const headers = {
+      Authorization:'Bearer ' + who.key, 'X-Name':'Invit%C3%A9', 'X-Session':who.token,
+      'X-Base':String(base), 'X-Lease':id,
+      ...(body && {'X-SHA256': hash(body)}), ...other
+    };
+    const binary = action.startsWith('save/') || action.startsWith('preview/');
+    const method = action === 'save' ? 'PUT' : ['state','invite'].includes(action) || binary ? 'GET' : 'POST';
+    const r = await fetch(url + '/api/' + action, {method, headers, body});
+    if (expected) assert.equal(r.status,expected,action + ' ' + r.status);
+    if (r.ok && binary) return Buffer.from(await r.arrayBuffer());
+    return { ...await r.json(), status:r.status };
+  }
+  function upload(tick, image, extra = {}, status = 200) {
+    const data = save(tick);
+    return call(alice,'save',Buffer.concat([data,image]),{
+      'X-SHA256':hash(data), 'X-Preview-SHA256':hash(image), 'X-Preview-Size':String(image.length), ...extra
+    },status);
+  }
+  await t.test('invitation joueur et séparation des droits', async () => {
+    await call({},'invite',null,{},401);
+    await call(alice,'invite',null,{},403);
+    const { fragment } = await call(admin,'invite');
+    assert.equal(fragment, '#key=' + keys.players);
+    const link = new URL('/' + fragment, url);
+    const guest = {key:new URLSearchParams(link.hash.slice(1)).get('key'), token:''};
+    assert.equal((await call(guest,'state',null,{'X-Invite':'1'})).admin, false);
+    await call(admin,'state',null,{'X-Invite':'1'},403);
+    assert(!JSON.stringify(await call(guest,'state')).includes(keys.admin));
+  });
+  await t.test('contrôle d’accès et import initial', async () => {
+    assert.equal((await fetch(url + '/data/access.json')).status,404);
+    await call({},'state',null,{},401);
+    await call(alice,'claim',null,{},403);
+    id = (await call(admin,'claim')).lease.id;
+    await call(admin,'save',Buffer.alloc(10),{},413);
+    await call(admin,'save',Buffer.alloc(1024),{},422);
+    await call(admin,'save',save(1),{'X-SHA256':'0'.repeat(64)},422);
+    const first = await call(admin,'save',save(1));
+    assert.equal(first.lease,null);
+    base = first.versions[0].id;
+    assert.deepEqual(await call(alice,'save/1'),save(1));
+    await call(alice,'preview/1',null,{},404);
+    await call({},'save/1',null,{},401);
+  });
+  await t.test('lien de session réservé à l’hôte et retiré à la libération', async () => {
+    id = (await call(alice,'claim')).lease.id;
+    const update = (who, value, expected = 200) =>
+      call(who,'join',null,{'X-Join-Url':encodeURIComponent(value)},expected);
+    const steam = 'steam://joinlobby/5275590/123456789/987654321';
+    await update(bob,steam,409);
+    await update(admin,steam,409);
+    for (const url of ['javascript:alert(1)','steam://run/5275590','steam://joinlobby/12/123',
+      'https://user:pw@example.org','http://example.org','https://example.org/' + 'a'.repeat(2048)])
+      await update(alice,url,400);
+    await update(alice,steam);
+    assert.equal((await call(bob,'state')).lease.joinUrl,steam);
+    const web = 'https://example.org/partie?join=abc&n=2#test';
+    await update(alice,web);
+    assert.equal((await call(bob,'state')).lease.joinUrl,web);
+    await update(alice,'');
+    assert.equal((await call(bob,'state')).lease.joinUrl,'');
+    await update(alice,steam);
+    await call(admin,'release');
+    const next = await call(alice,'claim');
+    assert.equal(next.lease.joinUrl,'');
+    await update(alice,steam,409);
+    id = next.lease.id;
+    await call(alice,'release');
+  });
+  await t.test('un seul hôte, même après redémarrage', async () => {
+    const claims = await Promise.all([alice,bob].map(p => call(p,'claim',null,{},0)));
+    assert.deepEqual(claims.map(c=>c.status).sort(),[200,409]);
+    const [host,other] = claims[0].lease ? [alice,bob] : [bob,alice];
+    await stop();
+    await start();
+    const st = await call(host,'state');
+    id = st.lease.id;
+    assert(st.lease.mine);
+    assert(!JSON.stringify(await call(other,'state')).includes(host.token));
+    await call(other,'release',null,{},409);
+    await call(other,'save',save(2),{},409);
+    await call(host,'save',save(1),{},409);
+    await call(admin,'restore',null,{},409);
+    await call(admin,'release');
+    const next = await call(other,'claim');
+    await call(admin,'release',null,{},409);
+    await call(host,'save',save(2),{},409);
+    id = next.lease.id;
+    await call(other,'release');
+  });
+  await t.test('un aperçu invalide bloque la publication complète et garde la réservation', async () => {
+    id = (await call(alice,'claim')).lease.id;
+    await upload(2, Buffer.alloc(100), {}, 422);
+    await upload(2, preview(2), {'X-Preview-SHA256':'0'.repeat(64)},422);
+    await upload(2, preview(2), {'X-Preview-Size':'9000000'},413);
+    await upload(2, preview(2), {'X-Preview-Size':'0'},400);
+    await upload(2, preview(2), {'X-SHA256':'0'.repeat(64)},422);
+    const st = await call(alice,'state');
+    assert(st.lease.mine);
+    assert.equal(st.versions.length,1);
+    assert(!fs.readdirSync(dir).some(n => /\.(jpg|part)$/.test(n)));
+    await call(alice,'release');
+  });
+  await t.test('rotation de cinq paires, conflits et restauration', async () => {
+    for (let i=2;i<=7;i++) {
+      id = (await call(alice,'claim')).lease.id;
+      await call(alice,'join',null,{'X-Join-Url':'https://example.org/play'});
+      const next = await upload(i,preview(i));
+      assert(!JSON.stringify(next).includes('example.org'));
+      base = next.versions[0].id;
+      assert.equal(base,i);
+      assert.equal(next.lease,null);
+    }
+    await call(bob,'claim',null,{'X-Base':'6'},409);
+    await call(bob,'save/2',null,{},404);
+    await call(bob,'preview/2',null,{},404);
+    await call({},'preview/7',null,{},401);
+    await stop();
+    await start();
+    for (let i=3;i<=7;i++) {
+      assert.deepEqual(await call(bob,'preview/' + i),preview(i));
+      assert.deepEqual(await call(bob,'save/' + i),save(i));
+    }
+    assert.deepEqual((await call(bob,'state')).versions.map(v => v.id),[7,6,5,4,3]);
+    assert.equal(fs.readdirSync(dir).filter(n => n.endsWith('.save')).length,5);
+    assert.equal(fs.readdirSync(dir).filter(n => n.endsWith('.jpg')).length,5);
+    assert(!fs.readdirSync(dir).some(n => n.endsWith('.part')));
+    await call(alice,'restore',null,{'X-Version':'4'},403);
+    const result = await call(admin,'restore',null,{'X-Version':'4'});
+    assert.deepEqual(result.versions.map(v=>v.id),[8,7,6,5,4]);
+    assert.deepEqual(await call(bob,'save/8'),save(4));
+    assert.deepEqual(await call(bob,'preview/8'),preview(4));
+    assert.equal(fs.readdirSync(dir).filter(n => n.endsWith('.jpg')).length,4);
+  });
+});

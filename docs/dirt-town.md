@@ -10,41 +10,57 @@ Dans **Create Instance**, cherche **Tonton** et choisis le modèle adapté à to
 
 | Besoin | Modèle | Système | Ports par défaut |
 | --- | --- | --- | --- |
-| Retrouver la même sauvegarde Valley entre amis, même quand le premier hôte est absent | [Dedicated Host](#linux) | Linux x86-64 | TCP 47852 |
+| Se relayer via un site avec cinq versions de la partie | [Relais Valley](#relais-valley) | Linux x86-64 | TCP 47853 |
 | Faire tourner la simulation sur le serveur sans joueur connecté | [dtserver](#windows) | Windows x64 | UDP 27015 et 27016 |
 
-**Statut expérimental au 27 décembre 2026.** Les deux solutions sont communautaires et utilisent des clients différents. La [fiche Steam de Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) présente la coopération en ligne. Aucun serveur autonome officiel n’a été identifié. Les contrôles de configuration ont été testés sur des fichiers factices. Le démarrage sous AMP, la connexion et la reprise d’une sauvegarde restent à valider avec le jeu.
+**Statut expérimental au 28 décembre 2026.** La [fiche Steam de Dirt Town](https://store.steampowered.com/app/5275590/Dirt_Town/) présente la coopération en ligne. Aucun serveur autonome officiel n’a été identifié. Le démarrage sous AMP et la reprise en jeu restent à valider.
 
-## Linux
+## Relais Valley
 
-**[Modèle AMP · Dedicated Host](../dirttownhost.kvp)** · Linux x86-64 · TCP 47852
+**[Modèle AMP](../valleyrelay.kvp)** · [Code du site et de l’API](../valleyrelay/) · Linux x86-64 · TCP 47853
 
-Le [coordinateur de Jeferson Henrique](https://github.com/jeferson-henrique/dirt-town-dedicated-host) garde la sauvegarde et organise la relève entre les joueurs. Le premier joueur connecté lance la session Steam sur son PC. Quand la salle est vide, la simulation s’arrête.
+Le site conserve une partie Valley commune. Un seul hôte réserve la partie, la joue sur son PC et publie la sauvegarde et sa vue de dessus à la fin. Les autres le rejoignent via Steam. La simulation s’arrête quand l’hôte quitte. Les mods et le profil du joueur restent sur le PC. Pour éviter les conflits, utiliser uniquement le Relais pour partager cette sauvegarde.
 
-1. Prévoir Linux x86-64 avec glibc, OpenSSL, Bash, wget, certificats CA et GNU coreutils. Réserver **47852/TCP** dans AMP. Pour une partie par Internet, acheminer ce port vers la machine et vérifier qu’elle dispose d’une IPv4 publique accessible.
-2. Lancer **Update** dans l’instance pour installer le [binaire Linux 0.6.9](https://github.com/jeferson-henrique/dirt-town-dedicated-host/releases/tag/v0.6.9). L’installateur vérifie le SHA-256 avant la première installation et conserve un exécutable déjà installé. Le coordinateur peut ensuite se mettre à jour lui-même. Vérifier son redémarrage après une mise à jour.
-3. Renseigner **Dirt Town → Réseau → IPv4 publique** sans port. Dans **File Manager**, ouvrir le dossier qui contient déjà le fichier `dirttown-dedicated-host`. Déposer **une copie** de la sauvegarde Valley à côté de cet exécutable et la nommer exactement `valley.save`. Si l’exécutable est visible dès l’ouverture, rester à ce niveau. Le modèle a déjà créé le dossier de l’application.
-4. Cliquer sur **Play**, puis chercher l’invitation dans `home/.local/share/dirt-town-dedicated-host/convite-amigos.txt` à partir du dossier de l’exécutable. Si elle manque, vérifier le journal et le dossier `~/.local/share/dirt-town-dedicated-host/` du compte de service. Partager l’invitation en privé.
-5. Chaque joueur installe **Connect** sous Windows depuis les [versions du projet](https://github.com/jeferson-henrique/dirt-town-dedicated-host/releases). Vérifier que Connect prend en charge la version Steam installée avant de confier une vraie sauvegarde au coordinateur.
+### Installer une instance séparée
 
-Sauvegarder tout `dirttownhost/`, y compris `home/`, une fois la salle vide et l’instance arrêtée. Un simple état « Running » dans AMP indique que le processus a démarré. Vérifier l’invitation et tester une reconnexion.
+En local, extraire le catalogue dans le dossier `LOCAL-Casimodo-main` du répertoire `Plugins/ADSModule/DeploymentTemplates` d’ADS. Si une ancienne version est déjà installée, sauvegarder ce dossier hors de `DeploymentTemplates`, puis le remplacer par le contenu de la nouvelle archive pour éliminer les modèles obsolètes. Conserver les dossiers de données des instances. Dans **Configuration Repositories**, ajouter `LOCAL/Casimodo:main` puis actualiser le catalogue. Voir le [guide des modèles locaux de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp). L’accès SFTP à une instance de jeu seule ne donne pas forcément accès au dossier d’ADS.
 
-### Si Play affiche `/bin/bash failed with exit code 1`
+1. Une fois le modèle ajouté à ADS, créer **[Tonton] Dirt Town - Relais Valley (Linux)**, démarrage automatique désactivé. Choisir le port TCP, par défaut **47853**. Prévoir une version maintenue de Node.js (22 ou 24 recommandé) disponible dans `/usr/bin/node`. Le modèle demande le paquet `nodejs` en conteneur Debian. Vérifier la version fournie par l’hôte. Aucun paquet npm requis.
+2. Dans **File Manager** ou en [SFTP AMP](https://discourse.cubecoders.com/t/how-do-i-connect-to-amp-via-sftp-to-move-files-around/1823), déposer ensemble [server.mjs](../valleyrelay/server.mjs), [index.html](../valleyrelay/index.html), [site.css](../valleyrelay/site.css) et [site.js](../valleyrelay/site.js) à la racine de l’application `valleyrelay/`. Si File Manager ouvre déjà cette racine, éviter de créer un second dossier. L’installation est manuelle.
+3. Cliquer sur **Play**. La console doit afficher `Relais Valley prêt`. Le service démarre par défaut en HTTP sur `127.0.0.1` et crée `data/` à côté de `server.mjs`. Une seule instance doit utiliser ce dossier. Pour arrêter, envoyer `stop` dans la console AMP.
+4. Choisir une des configurations HTTPS ci-dessous et redémarrer. Réserver un nom de domaine ou sous-domaine à ce site. Les chemins commencent à la racine `/`.
+5. Ouvrir `data/access.json` en privé dans AMP. Saisir la clé `admin` sur le site pour gérer les invitations, le premier import, le déblocage et les restaurations. Garder cette clé pour soi.
 
-Lire la dernière ligne de la console. Le message « Importer une copie de valley.save » des anciennes versions signifie que le contrôle préalable n’a pas trouvé de fichier non vide à l’emplacement attendu. À ce stade, le coordinateur n’a pas encore ouvert la sauvegarde.
+### Inviter ses amis
 
-Dans **File Manager**, ces deux fichiers doivent apparaître dans la même liste.
+Depuis la salle, cliquer sur **Copier le lien d’invitation** et l’envoyer en privé. Le lien ressemble à `https://jeu.exemple.fr:47853/#key=…`. Il ouvre directement la salle avec les droits de joueur. Le site retire la clé de la barre d’adresse. Un pseudo est demandé au premier hébergement et mémorisé sur le navigateur. Après déconnexion, rouvrir le lien d’origine.
 
-```text
-├── dirttown-dedicated-host
-└── valley.save
-```
+Toute personne ayant ce lien peut lire les cinq versions et réserver la partie si elle est libre. Les pseudos sont déclaratifs. Si le lien a été diffusé par erreur, arrêter le service et remplacer uniquement `players` dans `data/access.json` par une nouvelle clé aléatoire privée (par exemple 64 caractères hexadécimaux générés par un gestionnaire de mots de passe). Redémarrer puis copier un nouveau lien. L’ancien lien et les anciennes clés joueur cessent alors de fonctionner.
 
-- Si un second dossier `dirttownhost` contient la sauvegarde, en copier le fichier un niveau plus haut, à côté de l’exécutable. Conserver l’original et ne pas écraser une sauvegarde existante.
-- Vérifier les minuscules, l’extension unique `.save`, une taille supérieure à zéro et les droits de lecture du compte AMP. Si le transfert est incomplet, réimporter une copie.
-- Utiliser une vraie sauvegarde de la carte Valley. Renommer une archive ZIP ou la sauvegarde d’une autre carte ne la convertit pas.
+### Donner accès au site
 
-Relancer **Play**. La correction de l’emplacement suffit pour refaire le test avec l’ancien modèle.
+- **HTTPS direct** — Déposer la chaîne de certificats dans `data/cert.pem` et la clé privée dans `data/key.pem`, lisibles uniquement par le compte de service. Après redémarrage, utiliser `https://jeu.exemple.fr:47853/` en adaptant domaine et port. Le service écoute alors sur toutes les interfaces IPv4. Redémarrer après renouvellement du certificat.
+- **Proxy HTTPS** — Si le proxy s’exécute sur la même machine et dans le même espace réseau, garder l’écoute par défaut sur `127.0.0.1`. Sinon, limiter d’abord le port du service au réseau privé du proxy, puis créer le fichier vide `data/proxy.enabled` pour écouter en HTTP sur toutes les interfaces. Ne pas exposer ce port HTTP sur Internet. Transmettre les chemins, les en-têtes et les méthodes GET, PUT et POST. Autoriser des envois jusqu’à 520 Mio et un délai suffisant pour les connexions lentes.
+
+### Jouer entre amis
+
+1. **Premier import** — Jeu fermé, conserver une sauvegarde indépendante. Se connecter avec la clé administrateur, cliquer sur **Prendre la main**, sélectionner ensemble le fichier `.save` et le `.jpg` du même emplacement avec Ctrl + clic, puis **Publier et libérer**. Contrôler que la v1 apparaît et la télécharger pour tester.
+2. **Début de session** — L’hôte clique sur **Prendre la main**. Dans Chrome ou Edge sur PC, **Installer sur ce PC** permet de choisir le dossier `%APPDATA%\Dirt Town\<compte>\saves`. Le site cherche un emplacement libre pour les deux fichiers. Sinon, choisir **Télécharger le ZIP**, extraire les fichiers et les copier dans ce dossier avec un même nom de base libre, par exemple `valley.4.save` et `valley.4.jpg`. Ne pas écraser une partie existante.
+3. **En jeu** — Lancer Dirt Town depuis Steam, charger la partie et héberger. Dans le site, coller l’invitation du jeu dans **Lien pour me rejoindre** et cliquer sur **Partager le lien**. Les joueurs voient **Rejoindre la partie** et **Copier le lien** après actualisation ou sous 15 secondes sur une page visible. Si besoin, coller le lien Steam dans le menu de connexion de Dirt Town. Garder la page ouverte pour retrouver **Relire la copie installée**.
+4. **Fin de session** — Sauvegarder et fermer le jeu. Cliquer sur **Relire la copie installée** pour récupérer les deux fichiers ou sélectionner manuellement la sauvegarde et son JPG. Contrôler le nom, l’heure et la vue de dessus puis **Publier et libérer**. Attendre la confirmation. Si rien n’a changé, choisir **Libérer sans publier**. La fermeture du navigateur ne publie rien.
+5. **Incident** — En cas d’échec, garder le fichier local et actualiser la salle avant de réessayer. La réservation survit à un redémarrage du service. Revenir avec le même navigateur et le même profil. Si l’hôte a perdu sa session, l’administrateur peut la débloquer après avoir vérifié que personne ne joue encore. L’ancienne session ne pourra plus publier.
+
+Seul l’hôte peut modifier ou retirer le lien de la partie. Les invitations Steam de type `steam://joinlobby/5275590/…` et les URL HTTPS sont acceptées. Pour un lien externe, vérifier le domaine affiché avant de l’ouvrir. Le lien disparaît à la publication, à la libération ou au déblocage de la réservation. Il ne figure jamais dans l’historique des sauvegardes.
+
+### Conservation et limites
+
+Les cinq dernières versions incluent la version courante. Chaque version conserve son aperçu JPG (8 Mio maximum, dimensions maximales de 4096 × 4096). Cliquer sur la miniature pour agrandir la carte. Les anciennes sauvegardes sans image restent accessibles en `.save`. Si le jeu n’a produit aucun JPG, cocher **Cette sauvegarde n’a pas d’aperçu** pour publier sans image.
+
+Sur une partie libre, **Restaurer** reprend la sauvegarde et son aperçu dans une nouvelle version et applique la même limite. Les fichiers identiques sont dédupliqués. Prévoir l’espace pour cinq sauvegardes et un transfert temporaire. Conserver une sauvegarde AMP indépendante de tout `data/`, instance arrêtée. Pour mettre à jour, remplacer uniquement les quatre fichiers de l’application.
+
+L’API contrôle la taille (1 Kio à 512 Mio), l’empreinte SHA-256, l’en-tête Valley observé sur Dirt Town 0.2.0 (format 41) et la progression du compteur de simulation. Une mise à jour du jeu peut imposer d’adapter le lecteur. Ces contrôles ne prouvent ni que la partie est jouable ni qu’une autre carte Valley plus avancée appartient au même monde. Vérifier le fichier avant de publier.
+
+Les tests locaux avec `node --test valleyrelay/test.mjs` couvrent notamment les réservations concurrentes, la rotation, les conflits, la reprise et la restauration. Le site et les transferts ont été testés dans Chrome sur des données fictives. L’installation directe dans le dossier du jeu et l’utilisation sur une instance AMP Linux réelle restent à valider.
 
 ## Windows
 

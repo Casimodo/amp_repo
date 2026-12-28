@@ -1,0 +1,9 @@
+[
+    {
+        "Protocol": "TCP",
+        "Port": 47853,
+        "Ref": "WebPort",
+        "Name": "Relais Valley",
+        "Description": "Site et API. Utiliser TLS ou un proxy HTTPS avec un accès privé au port HTTP."
+    }
+]
