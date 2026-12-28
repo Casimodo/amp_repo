@@ -25,7 +25,7 @@ test('AMP installe les quatre fichiers à la racine avant le lancement', () => {
   const read = name => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const model = read('valleyrelay.kvp').split(/\r?\n/);
   assert(model.includes('App.RootDir=./valleyrelay/'));
-  assert(model.includes('App.CommandLineArgs="{{$FullRootDir}}server.mjs" {{$WebPort}}'));
+  assert(model.includes('App.CommandLineArgs="{{$FullRootDir}}server.mjs" {{$WebPort}} {{$ApplicationIPBinding}}'));
   assert(model.includes('App.UpdateSources=@IncludeJson[valleyrelayupdates.json]'));
   assert(model.includes('App.PreStartStages=@IncludeJson[valleyrelaystart.json]'));
   const stages = JSON.parse(read('valleyrelayupdates.json'));
