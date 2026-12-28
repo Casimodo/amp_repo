@@ -26,10 +26,25 @@ Le site conserve une partie Valley commune. Un seul hôte réserve la partie, la
 En local, extraire le catalogue dans le dossier `LOCAL-Casimodo-main` du répertoire `Plugins/ADSModule/DeploymentTemplates` d’ADS. Si une ancienne version est déjà installée, sauvegarder ce dossier hors de `DeploymentTemplates`, puis le remplacer par le contenu de la nouvelle archive pour éliminer les modèles obsolètes. Conserver les dossiers de données des instances. Dans **Configuration Repositories**, ajouter `LOCAL/Casimodo:main` puis actualiser le catalogue. Voir le [guide des modèles locaux de CubeCoders](https://github.com/CubeCoders/AMP/wiki/Configuring-the-%27Generic%27-AMP-module#adding-custom-templates-to-amp). L’accès SFTP à une instance de jeu seule ne donne pas forcément accès au dossier d’ADS.
 
 1. Une fois le modèle ajouté à ADS, créer **[Tonton] Dirt Town - Relais Valley (Linux)**, démarrage automatique désactivé. Choisir le port TCP, par défaut **47853**. Prévoir une version maintenue de Node.js (22 ou 24 recommandé) disponible dans `/usr/bin/node`. Le modèle demande le paquet `nodejs` en conteneur Debian. Vérifier la version fournie par l’hôte. Aucun paquet npm requis.
-2. À partir de la révision 2 du modèle, cliquer sur **Update** dans l’instance. AMP télécharge les quatre fichiers de la [version du site épinglée](https://github.com/Casimodo/amp_repo/tree/37b09b3e58bc4db1f09fa74db656fd6d178dd750/valleyrelay) depuis `raw.githubusercontent.com`. Attendre la fin des quatre étapes. **Fetch Latest** actualise le catalogue d’ADS. **Update** installe le site dans l’instance.
-3. Avec la révision 3, ouvrir **ADS → Instances → crayon → Network and Ports**. Choisir l’IPv4 fixe disponible sur le serveur et vérifier le port attribué à **Relais Valley**. L’adresse `0.0.0.0` écoute sur toutes les interfaces IPv4. Choisir la [configuration HTTPS](#donner-accès-au-site) avant d’ouvrir l’accès aux joueurs. Si le proxy assure le chiffrement, limiter d’abord l’accès au port HTTP à ce proxy.
-4. Cliquer sur **Play**. La console doit afficher `Relais Valley prêt` avec l’adresse et le port d’écoute. Le service crée `data/` à côté de `server.mjs`. Une seule instance doit utiliser ce dossier. Pour arrêter, envoyer `stop` dans la console AMP.
-5. Ouvrir `data/access.json` en privé dans AMP. Saisir la clé `admin` sur le site pour gérer les invitations, le premier import, le déblocage et les restaurations. Garder cette clé pour soi.
+2. À partir de la révision 2 du modèle, cliquer sur **Update** dans l’instance. AMP télécharge les quatre fichiers de la [version du site épinglée](https://github.com/Casimodo/amp_repo/tree/8b9de47bb6ed619f1708ecfe5af3841a8da2e9bb/valleyrelay) depuis `raw.githubusercontent.com`. Attendre la fin des quatre étapes. **Fetch Latest** actualise le catalogue d’ADS. **Update** installe le site dans l’instance.
+3. Dans **ADS → Instances → crayon → Network and Ports**, vérifier l’IPv4 locale de l’instance et le port TCP attribué à **Relais Valley**. Choisir le [mode d’accès au site](#donner-accès-au-site) avant d’ouvrir l’accès aux joueurs. Si le proxy assure le chiffrement, limiter d’abord l’accès au port HTTP à ce proxy.
+4. Avec la révision 4, ouvrir **Configuration → Relais Valley** dans l’instance. Pour un accès HTTP local, garder le mode AMP et laisser [IP ou nom de domaine](#adresse-de-la-salle) vide. Pour une adresse HTTPS fixe, renseigner ce champ et choisir le mode d’écoute.
+5. Cliquer sur **Play**. La console doit afficher `Relais Valley prêt` avec l’adresse et le port d’écoute, puis l’adresse des invitations si elle est renseignée. Le service crée `data/` à côté de `server.mjs`. Une seule instance doit utiliser ce dossier. Pour arrêter, envoyer `stop` dans la console AMP.
+6. Ouvrir `data/access.json` en privé dans AMP. Saisir la clé `admin` sur le site pour gérer les invitations, le premier import, le déblocage et les restaurations. Garder cette clé pour soi.
+
+### Adresse de la salle
+
+Dans **Configuration → Relais Valley**, le champ **IP ou nom de domaine** indique l’adresse HTTPS à utiliser pour **Copier le lien d’invitation**. Saisir uniquement une adresse que tu contrôles. Laisser le champ vide pour reprendre l’adresse du navigateur avec le mode AMP. Redémarrer après modification et vérifier l’adresse avant de partager un lien.
+
+| Installation | Exemple de saisie | Adresse d’écoute | Adresse des invitations |
+| --- | --- | --- | --- |
+| Proxy HTTPS sur le port 443 | `valley.exemple.fr` | Utiliser Network and Ports (AMP) | `https://valley.exemple.fr/` |
+| Proxy HTTPS sur un port personnalisé | `valley.exemple.fr:8443` | Utiliser Network and Ports (AMP) | `https://valley.exemple.fr:8443/` |
+| Certificat dans l’instance, IPv4 fixe locale et port AMP 47853 | `192.0.2.10` | Écouter sur l’IP ou le domaine renseigné | `https://192.0.2.10:47853/` |
+
+En mode **AMP** (par défaut), le site écoute sur l’IPv4 sélectionnée dans **Network and Ports**. C’est le mode conseillé pour un conteneur ou un domaine qui pointe vers un proxy. En **écoute directe**, le service utilise l’IPv4 saisie ou la première IPv4 du domaine au démarrage. Elle doit appartenir à l’instance et correspondre à l’adresse d’AMP si celle-ci est différente de `0.0.0.0`. Une adresse incompatible bloque le démarrage.
+
+Le port saisi dans le champ sert uniquement aux invitations. Le port d’écoute reste celui d’AMP. Le champ accepte aussi le préfixe `https://`. Ne pas ajouter de chemin, de clé ni de lien de partie Steam. Il faut configurer le DNS, le certificat et les règles réseau séparément.
 
 ### Si Node affiche « Cannot find module '/AMP/valleyrelay/server.mjs' »
 
@@ -45,7 +60,7 @@ valleyrelay/
 └── site.js
 ```
 
-Téléchargements directs pour une installation manuelle — [server.mjs](https://raw.githubusercontent.com/Casimodo/amp_repo/37b09b3e58bc4db1f09fa74db656fd6d178dd750/valleyrelay/server.mjs), [index.html](https://raw.githubusercontent.com/Casimodo/amp_repo/37b09b3e58bc4db1f09fa74db656fd6d178dd750/valleyrelay/index.html), [site.css](https://raw.githubusercontent.com/Casimodo/amp_repo/37b09b3e58bc4db1f09fa74db656fd6d178dd750/valleyrelay/site.css) et [site.js](https://raw.githubusercontent.com/Casimodo/amp_repo/37b09b3e58bc4db1f09fa74db656fd6d178dd750/valleyrelay/site.js).
+Téléchargements directs pour une installation manuelle — [server.mjs](https://raw.githubusercontent.com/Casimodo/amp_repo/8b9de47bb6ed619f1708ecfe5af3841a8da2e9bb/valleyrelay/server.mjs), [index.html](https://raw.githubusercontent.com/Casimodo/amp_repo/8b9de47bb6ed619f1708ecfe5af3841a8da2e9bb/valleyrelay/index.html), [site.css](https://raw.githubusercontent.com/Casimodo/amp_repo/8b9de47bb6ed619f1708ecfe5af3841a8da2e9bb/valleyrelay/site.css) et [site.js](https://raw.githubusercontent.com/Casimodo/amp_repo/8b9de47bb6ed619f1708ecfe5af3841a8da2e9bb/valleyrelay/site.js).
 
 Si les fichiers sont dans un sous-dossier supplémentaire, copier uniquement ces quatre fichiers au niveau attendu. Vérifier la casse des noms, notamment `server.mjs`, et l’absence d’extension `.txt`. Préserver le dossier `data/` existant. Cliquer sur **Play** et vérifier le message `Relais Valley prêt`.
 
@@ -57,14 +72,17 @@ Toute personne ayant ce lien peut lire les cinq versions et réserver la partie 
 
 ### Donner accès au site
 
-La révision 3 transmet l’IPv4 d’AMP au serveur, avec ou sans certificat. Ouvrir la salle via son adresse HTTPS publique avant de copier le lien d’invitation. La connexion par clé est bloquée en HTTP hors du contexte local.
+La page accepte les clés `admin` et `players` en HTTP et en HTTPS. En HTTP, les clés et les sauvegardes circulent en clair. Réserver ce mode à un réseau de confiance et privilégier HTTPS sur Internet.
 
+**Instance existante.** Arrêter le Relais et sauvegarder le dossier `data/`. Vérifier que l’instance utilise la révision 4 du modèle, puis lancer **Update**, **Play** et recharger la page. Si l’ancien modèle est encore appliqué, installer manuellement les quatre fichiers indiqués plus haut. Conserver le dossier `data/` pour retrouver les clés et les sauvegardes.
+
+- **HTTP sur le réseau local** — Sans certificat dans l’instance, ouvrir par exemple `http://192.168.1.20:47853/` en adaptant l’IP et le port. En mode AMP, laisser **IP ou nom de domaine** vide pour que les invitations reprennent cette adresse. Si le navigateur ne propose pas **Installer sur ce PC**, télécharger la sauvegarde et la copier manuellement.
 - **HTTPS direct** — Créer le dossier `data/` si nécessaire. Déposer la chaîne de certificats dans `data/cert.pem` et la clé privée dans `data/key.pem`, lisibles uniquement par le compte de service. Démarrer ou redémarrer, puis ouvrir `https://jeu.exemple.fr:47853/` en adaptant le domaine et le port. Le certificat doit couvrir le nom ou l’adresse utilisée. Redémarrer après renouvellement.
 - **Proxy HTTPS** — Faire suivre la racine `/` du site vers `http://IP_DU_SERVEUR:47853` en utilisant l’adresse joignable par le proxy et le port attribué par AMP. Si le proxy partage le même espace réseau, on peut sélectionner `127.0.0.1` dans AMP. Limiter le port HTTP au proxy et publier uniquement le point d’entrée HTTPS. Transmettre les chemins, les en-têtes et les méthodes GET, PUT et POST. Autoriser des envois jusqu’à 520 Mio et un délai suffisant pour les connexions lentes.
 
 **Docker et NAT.** Si l’IP publique est attribuée au routeur ou à l’hôte et ne figure pas dans l’instance, utiliser une adresse locale disponible. Sur un réseau Docker isolé, l’application peut écouter sur `0.0.0.0` dans le conteneur avec le port publié sur l’IP fixe de l’hôte. Vérifier les règles réseau avant le démarrage. Une IP absente provoque une erreur explicite et le service ne bascule pas de lui-même sur toutes les interfaces.
 
-**Anciennes instances.** Vérifier que le modèle appliqué est bien la révision 3. Les commandes de démarrage sans argument IPv4 conservent le comportement précédent, avec écoute sur `127.0.0.1` par défaut, ou sur `0.0.0.0` avec un certificat ou le fichier `data/proxy.enabled`. Cette option de compatibilité est ignorée quand AMP transmet une adresse.
+**Anciennes instances.** La révision 3 utilise l’adresse de **Network and Ports** et celle du navigateur pour les invitations. La révision 4 ajoute les réglages de la salle. Les commandes de démarrage sans argument IPv4 conservent le comportement précédent, avec écoute sur `127.0.0.1` par défaut, ou sur `0.0.0.0` avec un certificat ou le fichier `data/proxy.enabled`. Cette option de compatibilité est ignorée quand AMP transmet une adresse.
 
 ### Jouer entre amis
 
